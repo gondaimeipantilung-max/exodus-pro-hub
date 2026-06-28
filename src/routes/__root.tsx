@@ -113,13 +113,19 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+import { Layout } from "@/components/Layout";
+import { Toaster } from "@/components/ui/sonner";
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <Layout>
+        <Outlet />
+      </Layout>
+      <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
 }
+
