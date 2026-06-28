@@ -60,6 +60,9 @@ export interface SiteSettings {
   announcement: string;
   faqs: { q: string; a: string }[];
   reviews: { name: string; text: string; rating: number }[];
+  paymentQR?: string;
+  paymentUpiId?: string;
+  paymentNote?: string;
 }
 
 interface AppState {
