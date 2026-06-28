@@ -205,8 +205,10 @@ function ProductsAdmin() {
 
 function ProductEditor({ product, onClose }: { product: Product | null; onClose: () => void }) {
   const [draft, setDraft] = useState<Product | null>(product);
+  const categories = useStore((s) => s.categories);
   useEffect(() => { setDraft(product); }, [product]);
   if (!product || !draft) return null;
+
 
 
   const save = () => {
