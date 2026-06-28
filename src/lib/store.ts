@@ -144,6 +144,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
     { name: "Priya K.", text: "Instagram followers delivered super fast. No drop after a week!", rating: 5 },
     { name: "Arjun M.", text: "YT Premium invitation worked perfectly. Will buy again.", rating: 5 },
   ],
+  paymentUpiId: "",
+  paymentNote: "Scan the QR with GPay / PhonePe / any UPI app to pay. After paying, tap Done, then tap Go to send your order on WhatsApp.",
 };
 
 const STORAGE_KEY = "exodus_state_v1";
