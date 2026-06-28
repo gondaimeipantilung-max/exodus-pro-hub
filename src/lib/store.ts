@@ -120,7 +120,7 @@ const DEFAULT_SETTINGS: SiteSettings = {
   brandName: "EXODUS OFFICIAL STORE",
   tagline: "Premium Gaming Recharges & Digital Services",
   email: "support@exodusofficial.store",
-  whatsapp: "+91 00000 00000",
+  whatsapp: "+91 8974067194",
   facebook: "",
   instagram: "",
   youtube: "",

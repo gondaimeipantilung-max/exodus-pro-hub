@@ -8,9 +8,15 @@ import { toast } from "sonner";
 import { store, useStore, formatINR, type Product } from "@/lib/store";
 import { CheckCircle2 } from "lucide-react";
 
+function buildWhatsAppUrl(phone: string, message: string) {
+  const digits = phone.replace(/\D/g, "");
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 export function OrderForm({ product, open, onClose }: { product: Product | null; open: boolean; onClose: () => void }) {
   const session = useStore((s) => s.session);
-  const [submitted, setSubmitted] = useState<string | null>(null);
+  const settings = useStore((s) => s.settings);
+  const [submitted, setSubmitted] = useState<{ id: string; waUrl: string } | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
 
   if (!product) return null;
@@ -51,7 +57,21 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       price: product.price,
       details: form,
     });
-    setSubmitted(order.id);
+    const lines = [
+      `*New Order — ${settings.brandName}*`,
+      `Order ID: ${order.id.slice(-8)}`,
+      `Category: ${product.categorySlug.toUpperCase()}`,
+      `Product: ${product.title}`,
+      `Price: ₹${product.price}`,
+      `Processing: ${product.processingTime}`,
+      `Status: Pending`,
+      ``,
+      `*Customer Details:*`,
+      ...fields.map((f) => `${f.label}: ${form[f.name] || "-"}`),
+    ];
+    const waUrl = buildWhatsAppUrl(settings.whatsapp, lines.join("\n"));
+    window.open(waUrl, "_blank", "noopener");
+    setSubmitted({ id: order.id, waUrl });
   };
 
   const close = () => { setSubmitted(null); setForm({}); onClose(); };
@@ -63,11 +83,14 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
           <div className="py-6 text-center">
             <CheckCircle2 className="mx-auto h-14 w-14 text-orange" />
             <div className="mt-3 font-display text-xl font-bold">Order Placed</div>
-            <div className="mt-1 text-sm text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.slice(-8)}</span></div>
+            <div className="mt-1 text-sm text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.id.slice(-8)}</span></div>
             <p className="mx-auto mt-3 max-w-xs text-xs text-muted-foreground">
-              Your order is now <b className="text-foreground">Pending</b>. The admin will review and process it. Check status in your Orders tab.
+              Your order is now <b className="text-foreground">Pending</b>. WhatsApp opened with your order details for manual processing. If it didn't open, tap the button below.
             </p>
-            <Button onClick={close} className="mt-5 brand-gradient text-primary-foreground">Done</Button>
+            <a href={submitted.waUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-white shadow-glow">
+              Send on WhatsApp
+            </a>
+            <Button onClick={close} variant="outline" className="mt-2 ml-2">Done</Button>
           </div>
         ) : (
           <>
