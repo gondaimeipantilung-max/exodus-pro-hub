@@ -205,9 +205,9 @@ function ProductsAdmin() {
 
 function ProductEditor({ product, onClose }: { product: Product | null; onClose: () => void }) {
   const [draft, setDraft] = useState<Product | null>(product);
-  const categories = useStore((s) => s.categories);
-  if (!product) return null;
-  if (!draft || draft.id !== product.id) { setDraft(product); return null; }
+  useEffect(() => { setDraft(product); }, [product]);
+  if (!product || !draft) return null;
+
 
   const save = () => {
     if (!draft.title.trim()) { toast.error("Title required"); return; }
