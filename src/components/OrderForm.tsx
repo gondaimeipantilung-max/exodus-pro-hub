@@ -83,11 +83,14 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
           <div className="py-6 text-center">
             <CheckCircle2 className="mx-auto h-14 w-14 text-orange" />
             <div className="mt-3 font-display text-xl font-bold">Order Placed</div>
-            <div className="mt-1 text-sm text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.slice(-8)}</span></div>
+            <div className="mt-1 text-sm text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.id.slice(-8)}</span></div>
             <p className="mx-auto mt-3 max-w-xs text-xs text-muted-foreground">
-              Your order is now <b className="text-foreground">Pending</b>. The admin will review and process it. Check status in your Orders tab.
+              Your order is now <b className="text-foreground">Pending</b>. WhatsApp opened with your order details for manual processing. If it didn't open, tap the button below.
             </p>
-            <Button onClick={close} className="mt-5 brand-gradient text-primary-foreground">Done</Button>
+            <a href={submitted.waUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-white shadow-glow">
+              Send on WhatsApp
+            </a>
+            <Button onClick={close} variant="outline" className="mt-2 ml-2">Done</Button>
           </div>
         ) : (
           <>
