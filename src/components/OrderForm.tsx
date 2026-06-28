@@ -57,7 +57,21 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       price: product.price,
       details: form,
     });
-    setSubmitted(order.id);
+    const lines = [
+      `*New Order — ${settings.brandName}*`,
+      `Order ID: ${order.id.slice(-8)}`,
+      `Category: ${product.categorySlug.toUpperCase()}`,
+      `Product: ${product.title}`,
+      `Price: ₹${product.price}`,
+      `Processing: ${product.processingTime}`,
+      `Status: Pending`,
+      ``,
+      `*Customer Details:*`,
+      ...fields.map((f) => `${f.label}: ${form[f.name] || "-"}`),
+    ];
+    const waUrl = buildWhatsAppUrl(settings.whatsapp, lines.join("\n"));
+    window.open(waUrl, "_blank", "noopener");
+    setSubmitted({ id: order.id, waUrl });
   };
 
   const close = () => { setSubmitted(null); setForm({}); onClose(); };
