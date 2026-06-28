@@ -302,6 +302,19 @@ function SiteAdmin() {
       </div>
 
       <div className="glass rounded-2xl p-4">
+        <h3 className="mb-1 font-display text-lg font-bold">Payment QR (GPay / UPI)</h3>
+        <p className="mb-3 text-xs text-muted-foreground">Upload your GPay / PhonePe / UPI QR. Customers see this after they fill the order form and tap "Proceed to Payment". When they tap Done → Go, their order is auto-sent to your WhatsApp.</p>
+        <div className="grid gap-3 sm:grid-cols-[200px,1fr]">
+          <ImageUpload value={settings.paymentQR} onChange={(v) => store.updateSettings({ paymentQR: v })} aspect="aspect-square" />
+          <div className="space-y-3">
+            <Field label="UPI ID (optional, shown under QR)"><Input value={settings.paymentUpiId ?? ""} onChange={(e) => store.updateSettings({ paymentUpiId: e.target.value })} placeholder="yourname@upi" className="bg-surface" /></Field>
+            <Field label="Payment Instructions Note"><Textarea value={settings.paymentNote ?? ""} onChange={(e) => store.updateSettings({ paymentNote: e.target.value })} className="bg-surface" rows={3} /></Field>
+            <Field label="Admin WhatsApp (orders are sent here)"><Input value={settings.whatsapp} onChange={(e) => store.updateSettings({ whatsapp: e.target.value })} placeholder="+91 8974067194" className="bg-surface" /></Field>
+          </div>
+        </div>
+      </div>
+
+      <div className="glass rounded-2xl p-4">
         <h3 className="mb-3 font-display text-lg font-bold">Hero Banners</h3>
         <div className="space-y-4">
           {settings.heroBanners.map((b) => (
