@@ -8,9 +8,15 @@ import { toast } from "sonner";
 import { store, useStore, formatINR, type Product } from "@/lib/store";
 import { CheckCircle2 } from "lucide-react";
 
+function buildWhatsAppUrl(phone: string, message: string) {
+  const digits = phone.replace(/\D/g, "");
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+}
+
 export function OrderForm({ product, open, onClose }: { product: Product | null; open: boolean; onClose: () => void }) {
   const session = useStore((s) => s.session);
-  const [submitted, setSubmitted] = useState<string | null>(null);
+  const settings = useStore((s) => s.settings);
+  const [submitted, setSubmitted] = useState<{ id: string; waUrl: string } | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
 
   if (!product) return null;
