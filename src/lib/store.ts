@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 
 // ---- Types ----
 export type CategorySlug = "mlbb" | "bgmi" | "youtube" | "instagram";
@@ -268,11 +268,18 @@ export const store = {
 };
 
 export function useStore<T>(selector: (s: AppState) => T): T {
-  return useSyncExternalStore(
-    store.subscribe,
-    () => selector(state),
-    () => selector(state),
-  );
+  const selectorRef = useRef(selector);
+  selectorRef.current = selector;
+  const lastStateRef = useRef<AppState | null>(null);
+  const lastResultRef = useRef<T>(undefined as unknown as T);
+  const getSnapshot = useCallback(() => {
+    if (lastStateRef.current !== state) {
+      lastStateRef.current = state;
+      lastResultRef.current = selectorRef.current(state);
+    }
+    return lastResultRef.current;
+  }, []);
+  return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
 
 export async function fileToDataUrl(file: File): Promise<string> {
