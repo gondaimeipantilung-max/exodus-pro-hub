@@ -6,16 +6,19 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { store, useStore, formatINR, type Product } from "@/lib/store";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, QrCode, ImageOff, Copy } from "lucide-react";
 
 function buildWhatsAppUrl(phone: string, message: string) {
   const digits = phone.replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
+type Step = "form" | "pay" | "go";
+
 export function OrderForm({ product, open, onClose }: { product: Product | null; open: boolean; onClose: () => void }) {
   const session = useStore((s) => s.session);
   const settings = useStore((s) => s.settings);
+  const [step, setStep] = useState<Step>("form");
   const [submitted, setSubmitted] = useState<{ id: string; waUrl: string } | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
 
@@ -46,9 +49,13 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
   };
   const fields = fieldsByCat[product.categorySlug] ?? [];
 
-  const submit = () => {
+  const proceedToPayment = () => {
     const missing = fields.find((f) => !f.name.includes("notes") && !form[f.name]?.trim());
     if (missing) { toast.error(`Please enter ${missing.label}`); return; }
+    setStep("pay");
+  };
+
+  const confirmPaid = () => {
     const order = store.createOrder({
       userId: session?.type === "user" ? session.id : undefined,
       productId: product.id,
@@ -58,41 +65,37 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       details: form,
     });
     const lines = [
-      `*New Order — ${settings.brandName}*`,
+      `*New Paid Order — ${settings.brandName}*`,
       `Order ID: ${order.id.slice(-8)}`,
       `Category: ${product.categorySlug.toUpperCase()}`,
       `Product: ${product.title}`,
-      `Price: ₹${product.price}`,
+      `Amount Paid: ₹${product.price}`,
+      `Payment: UPI / GPay (QR)`,
       `Processing: ${product.processingTime}`,
-      `Status: Pending`,
+      `Status: Pending verification`,
       ``,
       `*Customer Details:*`,
       ...fields.map((f) => `${f.label}: ${form[f.name] || "-"}`),
+      ``,
+      `Please verify the payment and process this order. Thank you!`,
     ];
     const waUrl = buildWhatsAppUrl(settings.whatsapp, lines.join("\n"));
-    window.open(waUrl, "_blank", "noopener");
     setSubmitted({ id: order.id, waUrl });
+    setStep("go");
   };
 
-  const close = () => { setSubmitted(null); setForm({}); onClose(); };
+  const close = () => { setSubmitted(null); setForm({}); setStep("form"); onClose(); };
+
+  const copyUpi = () => {
+    if (!settings.paymentUpiId) return;
+    navigator.clipboard?.writeText(settings.paymentUpiId);
+    toast.success("UPI ID copied");
+  };
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="glass-strong max-w-md border-white/10">
-        {submitted ? (
-          <div className="py-6 text-center">
-            <CheckCircle2 className="mx-auto h-14 w-14 text-orange" />
-            <div className="mt-3 font-display text-xl font-bold">Order Placed</div>
-            <div className="mt-1 text-sm text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.id.slice(-8)}</span></div>
-            <p className="mx-auto mt-3 max-w-xs text-xs text-muted-foreground">
-              Your order is now <b className="text-foreground">Pending</b>. WhatsApp opened with your order details for manual processing. If it didn't open, tap the button below.
-            </p>
-            <a href={submitted.waUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center justify-center rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-white shadow-glow">
-              Send on WhatsApp
-            </a>
-            <Button onClick={close} variant="outline" className="mt-2 ml-2">Done</Button>
-          </div>
-        ) : (
+        {step === "form" && (
           <>
             <DialogHeader>
               <DialogTitle className="font-display">Confirm Order</DialogTitle>
@@ -127,13 +130,77 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
                 </div>
               ))}
             </div>
-            <Button onClick={submit} className="brand-gradient text-primary-foreground shadow-glow">
-              Place Order — {formatINR(product.price)}
+            <Button onClick={proceedToPayment} className="brand-gradient text-primary-foreground shadow-glow">
+              Proceed to Payment — {formatINR(product.price)}
             </Button>
             <p className="text-center text-[10px] text-muted-foreground">
-              Manual processing. We never ask for your password.
+              We never ask for your password.
             </p>
           </>
+        )}
+
+        {step === "pay" && (
+          <>
+            <DialogHeader>
+              <DialogTitle className="font-display flex items-center gap-2"><QrCode className="h-5 w-5 text-orange" /> Pay with UPI / GPay</DialogTitle>
+            </DialogHeader>
+            <div className="rounded-xl bg-surface p-3 text-center">
+              <div className="text-xs uppercase text-muted-foreground">Amount</div>
+              <div className="font-display text-3xl font-black text-orange">{formatINR(product.price)}</div>
+            </div>
+
+            <div className="mx-auto w-full max-w-[260px] rounded-2xl bg-white p-3">
+              {settings.paymentQR ? (
+                <img src={settings.paymentQR} alt="Payment QR" className="aspect-square w-full rounded-lg object-contain" />
+              ) : (
+                <div className="grid aspect-square w-full place-items-center rounded-lg bg-zinc-100 text-center text-xs text-zinc-500">
+                  <div className="px-4">
+                    <ImageOff className="mx-auto mb-2 h-6 w-6" />
+                    QR not uploaded yet.<br />Admin can add it in Settings.
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {settings.paymentUpiId && (
+              <button onClick={copyUpi} className="mx-auto flex items-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs">
+                <span className="font-mono text-orange">{settings.paymentUpiId}</span>
+                <Copy className="h-3 w-3 text-muted-foreground" />
+              </button>
+            )}
+
+            {settings.paymentNote && (
+              <p className="rounded-lg bg-surface/60 p-3 text-center text-xs text-muted-foreground">{settings.paymentNote}</p>
+            )}
+
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1" onClick={() => setStep("form")}>Back</Button>
+              <Button onClick={confirmPaid} className="flex-1 brand-gradient text-primary-foreground shadow-glow">
+                <CheckCircle2 className="mr-1 h-4 w-4" /> Done — I've Paid
+              </Button>
+            </div>
+          </>
+        )}
+
+        {step === "go" && submitted && (
+          <div className="py-4 text-center">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-400" />
+            <div className="mt-3 font-display text-xl font-bold">Payment Recorded</div>
+            <div className="mt-1 text-xs text-muted-foreground">Order ID: <span className="font-mono text-orange">{submitted.id.slice(-8)}</span></div>
+            <p className="mx-auto mt-3 max-w-xs text-xs text-muted-foreground">
+              Tap <b className="text-foreground">Go</b> to send your order details to our admin on WhatsApp for verification & processing.
+            </p>
+            <a
+              href={submitted.waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setTimeout(close, 500)}
+              className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-emerald-500 px-5 py-3 text-base font-bold text-white shadow-glow hover:bg-emerald-600"
+            >
+              GO → Send on WhatsApp
+            </a>
+            <Button onClick={close} variant="outline" className="mt-2 w-full">Close</Button>
+          </div>
         )}
       </DialogContent>
     </Dialog>
