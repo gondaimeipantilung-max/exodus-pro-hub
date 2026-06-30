@@ -14,7 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          amount: number | null
+          created_at: string
+          customer_name: string | null
+          details: Json | null
+          game: string | null
+          game_uid: string | null
+          id: string
+          order_status: string
+          payment_status: string
+          product: string | null
+          server_id: string | null
+        }
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          customer_name?: string | null
+          details?: Json | null
+          game?: string | null
+          game_uid?: string | null
+          id?: string
+          order_status?: string
+          payment_status?: string
+          product?: string | null
+          server_id?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          customer_name?: string | null
+          details?: Json | null
+          game?: string | null
+          game_uid?: string | null
+          id?: string
+          order_status?: string
+          payment_status?: string
+          product?: string | null
+          server_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
