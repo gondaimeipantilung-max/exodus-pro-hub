@@ -87,13 +87,7 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       console.error("Supabase order insert error:", e);
     }
 
-      userId: session?.type === "user" ? session.id : undefined,
-      productId: product.id,
-      productTitle: product.title,
-      category: product.categorySlug,
-      price: product.price,
-      details: form,
-    });
+
     const lines = [
       `*New Paid Order — ${settings.brandName}*`,
       `Order ID: ${order.id.slice(-8)}`,
