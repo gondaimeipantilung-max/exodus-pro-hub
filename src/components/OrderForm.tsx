@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { store, useStore, formatINR, type Product } from "@/lib/store";
 import { CheckCircle2, QrCode, ImageOff, Copy } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 function buildWhatsAppUrl(phone: string, message: string) {
   const digits = phone.replace(/\D/g, "");
@@ -55,7 +56,7 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
     setStep("pay");
   };
 
-  const confirmPaid = () => {
+  const confirmPaid = async () => {
     const order = store.createOrder({
       userId: session?.type === "user" ? session.id : undefined,
       productId: product.id,
@@ -64,6 +65,29 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       price: product.price,
       details: form,
     });
+
+    // Insert into Supabase "orders" table (non-blocking — still continues if it fails)
+    const customerName =
+      form.customerName || form.name ||
+      (session?.type === "user" ? session.id : "Guest");
+    try {
+      const { error } = await supabase.from("orders" as never).insert({
+        customer_name: customerName,
+        game: product.categorySlug,
+        game_uid: form.playerId || form.email || form.igLink || null,
+        server_id: form.serverId || null,
+        product: product.title,
+        amount: product.price,
+        payment_status: "paid_unverified",
+        order_status: "pending",
+        details: { ...form, whatsapp: form.whatsapp, notes: form.notes, processingTime: product.processingTime },
+      } as never);
+      if (error) console.error("Supabase order insert failed:", error.message);
+    } catch (e) {
+      console.error("Supabase order insert error:", e);
+    }
+
+
     const lines = [
       `*New Paid Order — ${settings.brandName}*`,
       `Order ID: ${order.id.slice(-8)}`,
