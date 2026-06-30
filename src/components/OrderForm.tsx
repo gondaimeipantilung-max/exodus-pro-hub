@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { store, useStore, formatINR, type Product } from "@/lib/store";
 import { CheckCircle2, QrCode, ImageOff, Copy } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
 function buildWhatsAppUrl(phone: string, message: string) {
   const digits = phone.replace(/\D/g, "");
