@@ -25,8 +25,12 @@ export type Database = {
           id: string
           order_status: string
           payment_status: string
+          phone_number: string | null
           product: string | null
+          product_name: string | null
+          quantity: number
           server_id: string | null
+          status: string
         }
         Insert: {
           amount?: number | null
@@ -38,8 +42,12 @@ export type Database = {
           id?: string
           order_status?: string
           payment_status?: string
+          phone_number?: string | null
           product?: string | null
+          product_name?: string | null
+          quantity?: number
           server_id?: string | null
+          status?: string
         }
         Update: {
           amount?: number | null
@@ -51,8 +59,12 @@ export type Database = {
           id?: string
           order_status?: string
           payment_status?: string
+          phone_number?: string | null
           product?: string | null
+          product_name?: string | null
+          quantity?: number
           server_id?: string | null
+          status?: string
         }
         Relationships: []
       }
