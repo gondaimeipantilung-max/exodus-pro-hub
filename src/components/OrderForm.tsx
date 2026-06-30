@@ -66,13 +66,17 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
       details: form,
     });
 
-    // Insert into Supabase "orders" table (non-blocking — still continues if it fails)
+    // Insert into Supabase "orders" table
     const customerName =
       form.customerName || form.name ||
       (session?.type === "user" ? session.id : "Guest");
     try {
-      const { error } = await supabase.from("orders" as never).insert({
+      const { error } = await supabase.from("orders").insert({
         customer_name: customerName,
+        phone_number: form.whatsapp || null,
+        product_name: product.title,
+        quantity: 1,
+        status: "pending",
         game: product.categorySlug,
         game_uid: form.playerId || form.email || form.igLink || null,
         server_id: form.serverId || null,
@@ -81,10 +85,16 @@ export function OrderForm({ product, open, onClose }: { product: Product | null;
         payment_status: "paid_unverified",
         order_status: "pending",
         details: { ...form, whatsapp: form.whatsapp, notes: form.notes, processingTime: product.processingTime },
-      } as never);
-      if (error) console.error("Supabase order insert failed:", error.message);
-    } catch (e) {
+      });
+      if (error) {
+        console.error("Supabase order insert failed:", error);
+        toast.error(`Order saved locally, DB error: ${error.message}`);
+      } else {
+        toast.success("Order saved to database");
+      }
+    } catch (e: any) {
       console.error("Supabase order insert error:", e);
+      toast.error(`DB error: ${e?.message ?? "unknown"}`);
     }
 
 
