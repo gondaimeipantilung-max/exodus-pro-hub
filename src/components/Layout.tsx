@@ -183,6 +183,19 @@ function DrawerLink({ to, icon: Icon, label, onClick }: { to: string; icon: Reac
   );
 }
 
+function SoonLink({ icon: Icon, label, onClose }: { icon: React.ComponentType<{ className?: string }>; label: string; onClose: () => void }) {
+  return (
+    <button
+      onClick={() => { toast.info(`${label} — coming soon`); onClose(); }}
+      className="flex w-full items-center gap-3 rounded-xl border border-emerald-100 bg-white px-4 py-3 text-left text-sm font-semibold text-emerald-900 hover:bg-emerald-50"
+    >
+      <Icon className="h-4 w-4 text-emerald-600" />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+
 function Footer() {
   const { data: settings } = useSiteSettings();
   if (!settings) return null;
