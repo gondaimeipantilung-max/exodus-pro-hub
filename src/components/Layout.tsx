@@ -20,7 +20,6 @@ export function Layout({ children }: { children: ReactNode }) {
   const bottomNav = [
     { to: "/", icon: Home, label: "Home" },
     { to: "/orders", icon: ListOrdered, label: "Orders" },
-    { to: "/wallet", icon: Wallet, label: "Wallet" },
     { to: "/account", icon: UserIcon, label: "Profile" },
   ] as const;
 
