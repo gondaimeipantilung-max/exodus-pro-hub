@@ -7,6 +7,7 @@ import {
   MapPin, Trophy, RefreshCcw, FileText, ShieldQuestion, Mail, MessageCircle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { useSiteSettings } from "@/lib/db";
 import { useAuth } from "@/lib/auth-context";
 
