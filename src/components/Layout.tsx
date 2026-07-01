@@ -150,14 +150,15 @@ export function Layout({ children }: { children: ReactNode }) {
               <DrawerLink to="/" icon={Home} label="Home" onClick={() => setDrawerOpen(false)} />
               <DrawerLink to="/account" icon={UserIcon} label="Profile" onClick={() => setDrawerOpen(false)} />
               <DrawerLink to="/orders" icon={ListOrdered} label="Orders" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/wallet" icon={Wallet} label="Add Balance" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/leaderboard" icon={Trophy} label="Leaderboard" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/region" icon={MapPin} label="Region Checker" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/refund" icon={RefreshCcw} label="Refund Policy" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/terms" icon={FileText} label="Terms" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/privacy" icon={ShieldQuestion} label="Privacy" onClick={() => setDrawerOpen(false)} />
-              <DrawerLink to="/contact" icon={Mail} label="Contact Us" onClick={() => setDrawerOpen(false)} />
+              <SoonLink icon={Wallet} label="Add Balance" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={Trophy} label="Leaderboard" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={MapPin} label="Region Checker" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={RefreshCcw} label="Refund Policy" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={FileText} label="Terms" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={ShieldQuestion} label="Privacy" onClose={() => setDrawerOpen(false)} />
+              <SoonLink icon={Mail} label="Contact Us" onClose={() => setDrawerOpen(false)} />
             </div>
+
 
             {!user && (
               <div className="p-4">
