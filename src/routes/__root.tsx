@@ -11,6 +11,9 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AuthProvider } from "@/lib/auth-context";
+import { Layout } from "@/components/Layout";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -22,10 +25,7 @@ function NotFoundComponent() {
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+          <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
             Go home
           </Link>
         </div>
@@ -40,30 +40,16 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
-        </p>
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">This page didn't load</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Something went wrong. Try refreshing or head back home.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
+          <button onClick={() => { router.invalidate(); reset(); }} className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <a href="/" className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-accent">
             Go home
           </a>
         </div>
@@ -77,25 +63,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EXODUS OFFICIAL WEB" },
-      { name: "description", content: "Exodus Official Store is a premium digital marketplace for gaming and digital services." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "EXODUS OFFICIAL WEB" },
-      { property: "og:description", content: "Exodus Official Store is a premium digital marketplace for gaming and digital services." },
+      { title: "EXODUS OFFICIAL STORE — Game Top-Ups & Digital Services" },
+      { name: "description", content: "Instant MLBB diamonds, BGMI UC, YouTube Premium and Instagram growth — premium gaming recharge store trusted across India." },
+      { property: "og:title", content: "EXODUS OFFICIAL STORE" },
+      { property: "og:description", content: "Instant game top-ups & premium digital services in India." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "EXODUS OFFICIAL WEB" },
-      { name: "twitter:description", content: "Exodus Official Store is a premium digital marketplace for gaming and digital services." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/yn7tG3ghMSYN39fNN7z8orG9DJp1/social-images/social-1782678414520-1000160226.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/yn7tG3ghMSYN39fNN7z8orG9DJp1/social-images/social-1782678414520-1000160226.webp" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
+    links: [{ rel: "stylesheet", href: appCss }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -106,9 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
+      <head><HeadContent /></head>
       <body>
         {children}
         <Scripts />
@@ -117,19 +90,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-import { Layout } from "@/components/Layout";
-import { Toaster } from "@/components/ui/sonner";
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
   return (
     <QueryClientProvider client={queryClient}>
-      <Layout>
-        <Outlet />
-      </Layout>
+      <AuthProvider>
+        <RouteAwareLayout />
+      </AuthProvider>
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>
   );
 }
 
+import { useRouterState } from "@tanstack/react-router";
+
+function RouteAwareLayout() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Admin portal has its own layout; don't wrap it with the customer Layout.
+  if (pathname.startsWith("/admin") || pathname === "/auth") {
+    return <Outlet />;
+  }
+  return (
+    <Layout>
+      <Outlet />
+    </Layout>
+  );
+}
