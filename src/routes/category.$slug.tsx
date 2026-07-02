@@ -100,40 +100,71 @@ function CategoryPage() {
       {/* Products */}
       <section>
         <div className="mb-3 flex items-end justify-between">
-          <h2 className="font-display text-xl font-black">Packages</h2>
+          <h2 className="font-display text-xl font-black">{category.slug === "accounts" ? "Available Accounts" : "Packages"}</h2>
           <div className="text-xs text-muted-foreground">{filtered.length} items</div>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((p) => (
-            <article key={p.id} className="group relative overflow-hidden rounded-2xl glass p-4 transition-all hover:-translate-y-0.5 hover:shadow-glow">
-              <div className="flex items-center gap-3">
-                <div className={`relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br ${accent}`}>
+
+        {category.slug === "accounts" ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {filtered.map((p) => (
+              <article key={p.id} className="group overflow-hidden rounded-3xl glass shadow-neon transition-all hover:-translate-y-0.5">
+                <div className={`relative aspect-[4/3] w-full bg-gradient-to-br ${accent}`}>
                   {p.image_url ? (
-                    <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+                    <img src={p.image_url} alt={p.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : (
-                    <span className="font-display text-xl font-black text-white/90">{category.name.charAt(0)}</span>
+                    <div className="absolute inset-0 grid place-items-center text-white/60 font-display text-4xl font-black">{p.title.charAt(0)}</div>
                   )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+                  <div className="absolute left-3 top-3 rounded-full glass-neon px-2.5 py-0.5 text-[10px] font-bold uppercase text-neon">Preview</div>
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <div className="font-display text-lg font-black leading-tight">{p.title}</div>
+                    {p.subtitle && <div className="text-[11px] text-muted-foreground">{p.subtitle}</div>}
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-semibold leading-tight">{p.title}</div>
-                  {p.subtitle && <div className="truncate text-[11px] text-muted-foreground">{p.subtitle}</div>}
-                  {p.processing_time && (
-                    <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-                      <Clock className="h-3 w-3" /> {p.processing_time}
-                    </div>
-                  )}
+                <div className="flex items-center justify-between gap-2 p-4">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Price</div>
+                    <div className="font-display text-2xl font-black text-brand-gradient">{formatINR(p.price)}</div>
+                  </div>
+                  <Button size="sm" onClick={() => setSelected(p)} className="brand-gradient text-primary-foreground shadow-neon">Buy Account</Button>
                 </div>
-              </div>
-              {p.description && (<p className="mt-3 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>)}
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <div className="font-display text-xl font-black text-brand-gradient">{formatINR(p.price)}</div>
-                <Button size="sm" onClick={() => setSelected(p)} className="brand-gradient text-primary-foreground shadow-glow">
-                  Buy Now
-                </Button>
-              </div>
-            </article>
-          ))}
-        </div>
+                {p.description && <p className="px-4 pb-4 text-xs text-muted-foreground">{p.description}</p>}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((p) => (
+              <article key={p.id} className="group relative overflow-hidden rounded-2xl glass p-4 transition-all hover:-translate-y-0.5 hover:shadow-neon">
+                <div className="flex items-center gap-3">
+                  <div className={`relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br ${accent}`}>
+                    {p.image_url ? (
+                      <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <span className="font-display text-xl font-black text-white/90">{category.name.charAt(0)}</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold leading-tight">{p.title}</div>
+                    {p.subtitle && <div className="truncate text-[11px] text-muted-foreground">{p.subtitle}</div>}
+                    {p.processing_time && (
+                      <div className="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <Clock className="h-3 w-3" /> {p.processing_time}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {p.description && (<p className="mt-3 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>)}
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="font-display text-xl font-black text-brand-gradient">{formatINR(p.price)}</div>
+                  <Button size="sm" onClick={() => setSelected(p)} className="brand-gradient text-primary-foreground shadow-neon">
+                    Buy Now
+                  </Button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
         {filtered.length === 0 && (
           <div className="glass rounded-2xl p-8 text-center text-sm text-muted-foreground">No packages match your search.</div>
         )}
