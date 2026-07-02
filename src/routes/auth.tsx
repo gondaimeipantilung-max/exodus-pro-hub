@@ -45,7 +45,10 @@ function AuthPage() {
         toast.success("Account created — signed in");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (error) {
+          const isBadCreds = /invalid|credential|password/i.test(error.message);
+          throw new Error(isBadCreds ? "Invalid email or password." : error.message);
+        }
         toast.success("Signed in");
       }
     } catch (err) {
