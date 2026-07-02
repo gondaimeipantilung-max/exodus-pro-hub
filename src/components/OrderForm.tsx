@@ -48,6 +48,12 @@ const FIELDS: Record<string, Field[]> = {
     { name: "whatsapp", label: "WhatsApp Number" },
     { name: "notes", label: "Notes (optional)" },
   ],
+  accounts: [
+    { name: "customerName", label: "Your Name" },
+    { name: "whatsapp", label: "WhatsApp Number" },
+    { name: "email", label: "Email (for transfer)", type: "email" },
+    { name: "notes", label: "Anything specific?" },
+  ],
 };
 
 export function OrderForm({ product, open, onClose }: { product: Product | null; open: boolean; onClose: () => void }) {
