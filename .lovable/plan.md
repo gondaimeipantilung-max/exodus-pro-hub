@@ -1,89 +1,80 @@
-## Scope
+## Overview
 
-This is a large multi-part rebuild. I'll plan it in phases so we agree before I touch code. Two big themes:
+Big scope but a lot already exists (Supabase schema, auth context, admin route, order flow, WhatsApp handoff, media bucket). I'll build in careful phases, verify after each, and NOT touch working customer flows unless the task requires it. No destructive deletes.
 
-1. **Customer site redesign** (inspired by your reference screenshots: top bar with menu + logo + bell, hamburger drawer with Profile/Orders/Add Balance/Leaderboard/Region Checker/Refund/Terms/Privacy/Contact, hero banner, search, 4 quick-action tiles, Trending Now, bottom nav: Home / Orders / Wallet / Profile, floating WhatsApp button, category pages with "Enter Account Details" + "Select Package" sub-tabs).
-2. **Separate professional Admin Portal at `/admin`** with role-based access, full control center (orders, products, customers, payments, supplier API, settings, coupons, notifications, admins), built on Supabase auth + roles, plus durable persistence so admin changes never disappear.
+## Phase 1 — Neon + Black theme, no glitches
 
-## Phase 1 — Persistence fix + Supabase schema (foundation)
+- Update `src/styles.css` tokens: background near-black, primary neon (cyan/green) + secondary neon orange, glow shadows, glass tokens. Keep contrast + mobile-first.
+- Keep same class names so components don't break.
 
-Root cause of "images disappearing": everything currently lives in `localStorage`. We move all admin-editable content to Supabase so it's permanent and shared across devices.
+## Phase 2 — Homepage redesign to match reference
 
-New tables (with RLS + grants):
-- `profiles` (id → auth.users, full_name, balance, created_at)
-- `user_roles` (user_id, role enum: admin | customer) + `has_role()` security-definer function
-- `categories` (slug, name, tagline, description, cover_url, sort)
-- `products` (id, category_slug, title, subtitle, description, price, processing_time, image_url, fulfillment_type: auto|manual, stock_status, hidden, sort)
-- `site_settings` (singleton: brand_name, tagline, logo_url, whatsapp, email, socials, announcement, payment_qr_url, upi_id, payment_note, razorpay_key_id, razorpay_enabled, supplier_api_url, supplier_enabled, etc. — secrets stay in Supabase secrets, not this table)
-- `hero_banners` (id, image_url, title, subtitle, cta, sort)
-- `faqs`, `reviews`
-- `coupons` (code, type, value, expires_at, active)
-- `notifications` (user_id nullable for broadcasts, title, body, read)
-- `media_library` (uploads bucket pointer)
-- `orders` — already exists, add `fulfillment_type`, `user_id`, `coupon_code`
+- Top bar: 3-bar menu (left), centered wordmark, bell (right).
+- Announcement strip (from `site_settings`).
+- Hero banner (from `hero_banners`).
+- Search bar (filters trending + categories client-side).
+- 4 action tiles: Active Users (1.7K static/animated), Leaderboard, Region Check, Add Wallet.
+- Trending Now horizontal scroll.
+- Category grid (MLBB, BGMI, YT, IG, Accounts).
+- Floating WhatsApp button (uses `site_settings.whatsapp`).
+- Bottom nav: Home / Orders / Wallet / Profile.
 
-Storage bucket `media` (public) for logos, banners, product/category images, payment QR.
+## Phase 3 — Hamburger drawer
 
-## Phase 2 — Auth + roles
+Slide-out sheet with: user card (name + balance + Dashboard + My Orders), then Home, Profile, Orders, Add Balance, Leaderboard, Region Check, Refund Policy, Terms, Privacy, Contact Us. Coming-soon toasts for unbuilt items.
 
-- Enable email/password + Google sign-in.
-- Create `Agou` admin account (agou.admin@exodusstore.com) seeded with `admin` role; password set in Supabase.
-- Login page: after sign-in, look up role → admin redirects to `/admin`, customer to `/`.
-- No "Admin" link on the public site. `/admin` route gated by `has_role('admin')` server-side.
+## Phase 4 — MLBB packages sub-tabs
 
-## Phase 3 — Customer site redesign
+Add `pack_type` to `products` (enum-like text: `diamonds`, `weekly_pass`, `double_diamonds`, `twilight_pass`, `starlight`). Category page shows pill tabs when category is MLBB. Filters existing products by pack type. Migration + admin edit control.
 
-- New top bar: hamburger (left), centered logo, bell (right).
-- Hamburger drawer: user card (name + balance + Dashboard/My Orders), then Home, Profile, Orders, Add Balance, Leaderboard, Region Checker, Refund Policy, Terms, Privacy, Contact Us.
-- Announcement strip (closable) — editable from admin.
-- Hero banner slider (admin-controlled).
-- Search bar.
-- 4 quick-action tiles: Active Users / Leaderboard / Region Check / Add Wallet.
-- Trending Now horizontal scroll of featured products.
-- 4 main category tiles (MLBB, BGMI, YouTube, Instagram).
-- Bottom nav (mobile): Home / Orders / Wallet / Profile.
-- Floating WhatsApp button.
-- Category page: "Enter Account Details" card on top (Player ID / Zone ID for MLBB, UID for BGMI, Gmail for YouTube, IG link for Instagram), then "Select Package" pill tabs (Normal Pack / Weekly Pass / etc.), then package list with image + name + price chip.
-- Buy flow: form → QR payment → "Done" → WhatsApp redirect (manual) OR auto-fulfillment call (MLBB once supplier connected).
+## Phase 5 — New "Accounts" category
 
-## Phase 4 — Admin Portal (`/admin`)
+Seed `accounts` category. Large-photo card layout on that category page (like real-estate previews). Reuses product schema (title, image_url, price, description).
 
-Separate layout, sidebar nav, dark glass SaaS feel. Sections:
-- **Dashboard**: totals (orders, revenue, pending, completed, customers), recent activity, simple charts (recharts).
-- **Orders**: table, search, filter by status, update status, delete.
-- **Products**: CRUD, image upload to `media` bucket, fulfillment mode dropdown per product, hide/show, reorder.
-- **Categories**: CRUD, cover image, sub-pack tabs config.
-- **Customers**: list + each customer's order history.
-- **Payments**: Razorpay key id (public) editable, enable toggle, test ping. Razorpay secret stored via Supabase secret, not in DB.
-- **Supplier API**: URL + enable toggle in DB, key/secret in Supabase secrets, "Test" button calls a server fn.
-- **Website Settings**: logo, banners, contact, socials, announcement, payment QR, UPI ID, WhatsApp number.
-- **Coupons**: CRUD.
-- **Notifications**: broadcast or per-user.
-- **Admin Management**: list users, promote/demote role (admin only).
-- **Media Library**: browse, upload, reuse uploaded images.
+## Phase 6 — Leaderboard page
 
-All writes use server functions with `requireSupabaseAuth` + admin role check.
+New route `/leaderboard`. Server fn aggregates completed orders in `mlbb` category grouped by `game_uid` for today + past 7 days. Renders ranked list with medal styling. Empty state when no data.
 
-## Phase 5 — Fulfillment
+## Phase 7 — Image persistence fix
 
-- Each product has `fulfillment_type`.
-- On checkout: write order → if `auto` and supplier enabled → call supplier server fn (stub now, real call when you give Smile One creds) → update status. If `manual` → WhatsApp redirect with prefilled message (existing flow, kept).
+Root cause: some admin forms still write to `localStorage` via old `store.ts`. Audit `src/routes/admin.tsx` + settings tabs — replace any local-only image state with `uploadMedia` → DB update via `db.ts` hooks. Verify persistence by refreshing.
 
-## Phase 6 — Realtime sync
+## Phase 8 — Authentication polish
 
-Subscribe customer pages to Supabase realtime on `site_settings`, `products`, `categories`, `hero_banners` so admin changes appear instantly without refresh.
+- Ensure single `/auth` handles both roles (already does).
+- Error text: show "Invalid email or password." for bad creds.
+- Guard `/admin`: redirect non-admins to `/`, unauth to `/auth` (client-side via `useAuth`, since Supabase session is client-side).
+- Ensure Agou promotion trigger exists (already in `handle_new_user`).
 
-## What I need from you to start
+## Phase 9 — Premium Admin Control Center (redesign)
 
-1. **Confirm this plan** (or tell me what to cut / reorder).
-2. **Razorpay + Smile One API keys** — not needed now; I'll wire the settings UI and store placeholders. You paste real keys later via admin panel (public ones) and via Lovable Cloud secrets (private ones).
-3. **Logos, banners, QR** — not needed now; placeholders + upload UI ready from day one, every image swappable via Media Library.
+Rebuild `src/routes/admin.tsx` layout with:
+- Left sidebar (icon + label, collapsible).
+- Top bar (search, notifications badge, admin avatar, sign out).
+- Neon-glass cards with subtle animations.
+- Sections (each is a component in `src/components/admin/`):
+  - Dashboard (metrics from `orders`)
+  - Orders (search/filter/status)
+  - Products (CRUD + pack_type + fulfillment)
+  - Categories
+  - Payment Gateway (Razorpay: key id in `site_settings`, secret via `add_secret` when user provides)
+  - Supplier API (Smile One in `site_settings`; secrets via secret store)
+  - Website Settings (logo, banners, contact, footer, socials, SEO, maintenance)
+  - Coupons
+  - Customers (list from `profiles` + orders count)
+  - Notifications (broadcast + banner)
+  - Media Library
+  - Admins (list `user_roles`, promote/demote — server fn with role check)
 
-This is a multi-step build. After approval I'll execute in this order:
-1. DB migration (Phase 1 + 2 schema, roles, seed admin role row for Agou's email so the account auto-promotes on first sign-up).
-2. Auth + admin gate.
-3. Customer redesign.
-4. Admin portal sections (Dashboard, Orders, Products, Categories first; then Settings/Payments/Supplier/Coupons/Notifications/Admins/Media).
-5. Fulfillment + realtime.
+## Phase 10 — Verify
 
-Reply "go" to start with Phase 1, or tell me to adjust.
+- Playwright: load `/`, screenshot; sign in as Agou, land on `/admin`, screenshot; upload a logo, refresh, still there.
+- Check console + network for errors.
+
+## Not doing (unless you confirm)
+
+- Razorpay live checkout wiring (needs your keys + business decision; UI + storage ready).
+- Smile One live API calls (needs your credentials; UI + storage ready, stub call).
+- Real "Active Users" analytics (shows configurable number from settings, default 1.7K).
+
+Reply "go" and I'll execute phase by phase, verifying after each.
