@@ -378,6 +378,7 @@ export type Database = {
       }
       site_settings: {
         Row: {
+          active_users_label: string | null
           announcement: string | null
           announcement_url: string | null
           brand_name: string
@@ -386,6 +387,7 @@ export type Database = {
           id: number
           instagram: string | null
           logo_url: string | null
+          maintenance_mode: boolean | null
           payment_note: string | null
           payment_qr_url: string | null
           payment_upi_id: string | null
@@ -394,11 +396,13 @@ export type Database = {
           supplier_api_url: string | null
           supplier_enabled: boolean
           tagline: string | null
+          theme_accent: string | null
           updated_at: string
           whatsapp: string | null
           youtube: string | null
         }
         Insert: {
+          active_users_label?: string | null
           announcement?: string | null
           announcement_url?: string | null
           brand_name?: string
@@ -407,6 +411,7 @@ export type Database = {
           id?: number
           instagram?: string | null
           logo_url?: string | null
+          maintenance_mode?: boolean | null
           payment_note?: string | null
           payment_qr_url?: string | null
           payment_upi_id?: string | null
@@ -415,11 +420,13 @@ export type Database = {
           supplier_api_url?: string | null
           supplier_enabled?: boolean
           tagline?: string | null
+          theme_accent?: string | null
           updated_at?: string
           whatsapp?: string | null
           youtube?: string | null
         }
         Update: {
+          active_users_label?: string | null
           announcement?: string | null
           announcement_url?: string | null
           brand_name?: string
@@ -428,6 +435,7 @@ export type Database = {
           id?: number
           instagram?: string | null
           logo_url?: string | null
+          maintenance_mode?: boolean | null
           payment_note?: string | null
           payment_qr_url?: string | null
           payment_upi_id?: string | null
@@ -436,6 +444,7 @@ export type Database = {
           supplier_api_url?: string | null
           supplier_enabled?: boolean
           tagline?: string | null
+          theme_accent?: string | null
           updated_at?: string
           whatsapp?: string | null
           youtube?: string | null
