@@ -17,6 +17,9 @@ export function Layout({ children }: { children: ReactNode }) {
   const { user, role, signOut } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { data: notifs = [] } = useNotifications(user?.id);
+  const markAll = useMarkAllNotificationsRead();
+  const unread = notifs.filter((n) => !n.read).length;
 
   const bottomNav = [
     { to: "/", icon: Home, label: "Home" },
@@ -26,43 +29,78 @@ export function Layout({ children }: { children: ReactNode }) {
   ] as const;
 
   const brand = settings?.brand_name ?? "EXODUS OFFICIAL STORE";
-  const tagline = settings?.tagline ?? "Game on, level up!";
+  const tagline = settings?.tagline ?? "Premium digital marketplace";
   const waNumber = settings?.whatsapp ?? "";
 
   return (
     <div className="min-h-screen pb-28">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 glass-strong">
+      <header className="sticky top-0 z-40 glass-strong border-b border-white/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <button
             onClick={() => setDrawerOpen(true)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl glass-neon text-neon"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-foreground hover:border-neon/40 hover:text-neon transition-colors"
             aria-label="Open menu"
           >
             <Menu className="h-5 w-5" />
           </button>
 
-          <Link to="/" className="flex min-w-0 items-center gap-2">
-            {settings?.logo_url ? (
-              <img src={settings.logo_url} alt="logo" className="h-9 w-9 rounded-xl object-cover ring-1 ring-neon/40" />
-            ) : (
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl brand-gradient shadow-neon">
-                <span className="font-display text-sm font-black text-primary-foreground">EX</span>
-              </div>
-            )}
-            <div className="hidden min-w-0 sm:block">
-              <div className="truncate font-display text-sm font-bold tracking-tight">{brand}</div>
-              <div className="truncate text-[10px] text-muted-foreground">{tagline}</div>
+          <Link to="/" className="flex min-w-0 flex-1 items-center gap-2.5 justify-center sm:justify-start">
+            <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-white/15 bg-white/5">
+              {settings?.logo_url ? (
+                <img src={settings.logo_url} alt="EXODUS logo" className="h-full w-full object-cover" />
+              ) : (
+                <ImageIcon className="h-4 w-4 text-muted-foreground" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <div className="truncate font-display text-[13px] sm:text-sm font-black tracking-tight leading-none">{brand}</div>
+              <div className="mt-1 truncate text-[10px] text-muted-foreground leading-none">{tagline}</div>
             </div>
           </Link>
 
-          <button className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl glass-neon text-neon" aria-label="Notifications">
-            <Bell className="h-5 w-5" />
-            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-orange animate-pulse-neon" />
-          </button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-foreground hover:border-neon/40 hover:text-neon transition-colors" aria-label="Notifications">
+                <Bell className="h-5 w-5" />
+                {unread > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-neon px-1 text-[9px] font-black text-primary-foreground">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-80 p-0 border-white/10 bg-background/95 backdrop-blur-xl">
+              <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                <div className="font-display font-bold text-sm">Notifications</div>
+                {user && unread > 0 && (
+                  <button onClick={() => markAll.mutate(user.id)} className="flex items-center gap-1 text-[11px] text-neon hover:underline">
+                    <CheckCheck className="h-3 w-3" /> Mark all read
+                  </button>
+                )}
+              </div>
+              <div className="max-h-80 overflow-y-auto">
+                {notifs.length === 0 && (
+                  <div className="p-6 text-center text-xs text-muted-foreground">You're all caught up.</div>
+                )}
+                {notifs.map((n) => (
+                  <div key={n.id} className={`border-b border-white/5 px-4 py-3 ${n.read ? "opacity-60" : ""}`}>
+                    <div className="flex items-start gap-2">
+                      {!n.read && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-neon" />}
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-semibold leading-tight">{n.title}</div>
+                        {n.body && <div className="mt-0.5 text-xs text-muted-foreground">{n.body}</div>}
+                        <div className="mt-1 text-[10px] text-muted-foreground">{new Date(n.created_at).toLocaleString()}</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
         </div>
         {settings?.announcement && (
-          <div className="border-t border-neon/20 bg-neon/10 px-4 py-1.5 text-center text-[11px] font-medium text-neon">
+          <div className="border-t border-white/10 bg-white/5 px-4 py-1.5 text-center text-[11px] font-medium text-neon">
             {settings.announcement}
           </div>
         )}
