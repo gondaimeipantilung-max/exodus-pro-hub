@@ -393,6 +393,8 @@ export type Database = {
           payment_upi_id: string | null
           razorpay_enabled: boolean
           razorpay_key_id: string | null
+          razorpay_key_secret: string | null
+          razorpay_mode: string
           supplier_api_url: string | null
           supplier_enabled: boolean
           tagline: string | null
@@ -417,6 +419,8 @@ export type Database = {
           payment_upi_id?: string | null
           razorpay_enabled?: boolean
           razorpay_key_id?: string | null
+          razorpay_key_secret?: string | null
+          razorpay_mode?: string
           supplier_api_url?: string | null
           supplier_enabled?: boolean
           tagline?: string | null
@@ -441,6 +445,8 @@ export type Database = {
           payment_upi_id?: string | null
           razorpay_enabled?: boolean
           razorpay_key_id?: string | null
+          razorpay_key_secret?: string | null
+          razorpay_mode?: string
           supplier_api_url?: string | null
           supplier_enabled?: boolean
           tagline?: string | null
