@@ -181,6 +181,33 @@ export function useAllProfiles() {
   });
 }
 
+export function useNotifications(userId: string | null | undefined) {
+  return useQuery({
+    queryKey: [...qk.notifications, userId ?? "anon"],
+    queryFn: async () => {
+      let q = supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(20);
+      if (userId) q = q.or(`user_id.is.null,user_id.eq.${userId}`);
+      else q = q.is("user_id", null);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as Notification[];
+    },
+    staleTime: 20_000,
+  });
+}
+
+export function useMarkAllNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase.from("notifications").update({ read: true }).eq("user_id", userId).eq("read", false);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.notifications }),
+  });
+}
+
+
 // ---------- Mutations ----------
 function invalidator(qc: ReturnType<typeof useQueryClient>, key: readonly unknown[]) {
   return () => qc.invalidateQueries({ queryKey: key });

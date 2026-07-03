@@ -39,46 +39,45 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
-/* Neon + Black theme */
+/* Black base + white lining, neon used sparingly (~20%) as accent */
 :root {
   --radius: 1rem;
-  --background: oklch(0.09 0.015 260);
-  --foreground: oklch(0.98 0.005 250);
-  --surface: oklch(0.14 0.02 260);
-  --surface-2: oklch(0.18 0.025 260);
-  --card: oklch(0.13 0.02 260);
-  --card-foreground: oklch(0.98 0.005 250);
-  --popover: oklch(0.13 0.02 260);
-  --popover-foreground: oklch(0.98 0.005 250);
-  --primary: oklch(0.82 0.19 155);           /* neon green */
-  --primary-foreground: oklch(0.10 0.02 260);
-  --brand-neon: oklch(0.85 0.20 155);        /* neon green */
-  --brand-neon-2: oklch(0.78 0.19 200);      /* cyan */
-  --brand-orange: oklch(0.75 0.19 45);       /* keep orange accent */
+  --background: oklch(0.05 0 0);
+  --foreground: oklch(0.98 0 0);
+  --surface: oklch(0.10 0 0);
+  --surface-2: oklch(0.14 0 0);
+  --card: oklch(0.08 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.08 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.82 0.19 155);           /* neon green — accent only */
+  --primary-foreground: oklch(0.05 0 0);
+  --brand-neon: oklch(0.85 0.20 155);
+  --brand-neon-2: oklch(0.78 0.19 200);
+  --brand-orange: oklch(0.75 0.19 45);
   --brand-orange-glow: oklch(0.82 0.18 55);
-  --secondary: oklch(0.18 0.03 260);
-  --secondary-foreground: oklch(0.98 0.005 250);
-  --muted: oklch(0.20 0.03 260);
-  --muted-foreground: oklch(0.72 0.02 260);
+  --secondary: oklch(0.14 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.16 0 0);
+  --muted-foreground: oklch(0.70 0 0);
   --accent: oklch(0.85 0.20 155);
-  --accent-foreground: oklch(0.10 0.02 260);
+  --accent-foreground: oklch(0.05 0 0);
   --destructive: oklch(0.62 0.24 25);
-  --destructive-foreground: oklch(0.98 0.005 250);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.82 0.19 155);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(1 0 0 / 14%);              /* white lining */
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(1 0 0 / 40%);
 }
 
-.dark { --background: oklch(0.09 0.015 260); }
+.dark { --background: oklch(0.05 0 0); }
 
 @layer base {
   * { border-color: var(--color-border); }
   html, body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
   body {
     background-image:
-      radial-gradient(1200px 600px at 10% -10%, oklch(0.85 0.20 155 / 0.10), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, oklch(0.78 0.19 200 / 0.10), transparent 60%),
-      radial-gradient(700px 500px at 50% 110%, oklch(0.75 0.19 45 / 0.08), transparent 60%);
+      radial-gradient(1000px 500px at 10% -10%, oklch(0.85 0.20 155 / 0.05), transparent 60%),
+      radial-gradient(800px 400px at 100% 0%, oklch(1 0 0 / 0.03), transparent 60%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }

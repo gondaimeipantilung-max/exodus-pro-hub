@@ -63,8 +63,8 @@ function AuthPage() {
     <div className="min-h-screen grid place-items-center bg-background px-4 py-10">
       <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl brand-gradient shadow-glow">
-            <span className="font-display font-black text-primary-foreground">EX</span>
+          <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-white/15 bg-white/5 shadow-glow">
+            <span className="font-display text-xs font-black tracking-widest text-neon">EXODUS</span>
           </div>
           <h1 className="mt-3 font-display text-2xl font-black">{mode === "signin" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-1 text-xs text-muted-foreground">EXODUS OFFICIAL STORE</p>
