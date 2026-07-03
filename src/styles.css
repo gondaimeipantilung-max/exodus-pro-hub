@@ -69,16 +69,15 @@
   --ring: oklch(1 0 0 / 40%);
 }
 
-.dark { --background: oklch(0.09 0.015 260); }
+.dark { --background: oklch(0.05 0 0); }
 
 @layer base {
   * { border-color: var(--color-border); }
   html, body { background: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
   body {
     background-image:
-      radial-gradient(1200px 600px at 10% -10%, oklch(0.85 0.20 155 / 0.10), transparent 60%),
-      radial-gradient(900px 500px at 100% 0%, oklch(0.78 0.19 200 / 0.10), transparent 60%),
-      radial-gradient(700px 500px at 50% 110%, oklch(0.75 0.19 45 / 0.08), transparent 60%);
+      radial-gradient(1000px 500px at 10% -10%, oklch(0.85 0.20 155 / 0.05), transparent 60%),
+      radial-gradient(800px 400px at 100% 0%, oklch(1 0 0 / 0.03), transparent 60%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
