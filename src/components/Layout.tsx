@@ -4,12 +4,13 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import {
   Home, ListOrdered, User as UserIcon, Wallet, Menu, X, Bell,
   MapPin, Trophy, RefreshCcw, FileText, ShieldQuestion, Mail, MessageCircle,
-  LogOut, LayoutDashboard,
+  LogOut, LayoutDashboard, ImageIcon, CheckCheck,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { useSiteSettings } from "@/lib/db";
+import { useSiteSettings, useNotifications, useMarkAllNotificationsRead } from "@/lib/db";
 import { useAuth } from "@/lib/auth-context";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { data: settings } = useSiteSettings();
