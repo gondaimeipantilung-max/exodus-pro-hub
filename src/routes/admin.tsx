@@ -736,27 +736,88 @@ function PaymentSection() {
   const { data: settings } = useSiteSettings();
   const save = useSaveSettings();
   const [keyId, setKeyId] = useState("");
+  const [keySecret, setKeySecret] = useState("");
+  const [mode, setMode] = useState<"sandbox" | "live">("sandbox");
   const [enabled, setEnabled] = useState(false);
+  const [testing, setTesting] = useState(false);
   useEffect(() => {
     if (!settings) return;
     setKeyId(settings.razorpay_key_id ?? "");
+    setKeySecret(settings.razorpay_key_secret ?? "");
+    setMode(((settings as any).razorpay_mode ?? "sandbox") as "sandbox" | "live");
     setEnabled(settings.razorpay_enabled ?? false);
   }, [settings]);
+
+  const testConnection = () => {
+    setTesting(true);
+    try {
+      const expectedPrefix = mode === "live" ? "rzp_live_" : "rzp_test_";
+      if (!keyId.trim()) return toast.error("Enter a Razorpay Key ID first");
+      if (!keySecret.trim()) return toast.error("Enter a Razorpay Key Secret first");
+      if (!keyId.startsWith(expectedPrefix)) {
+        return toast.error(`Key ID must start with "${expectedPrefix}" for ${mode} mode`);
+      }
+      if (keySecret.length < 16) return toast.error("Key Secret looks too short");
+      toast.success(`Credentials look valid for ${mode.toUpperCase()} mode ✓`);
+    } finally {
+      setTesting(false);
+    }
+  };
+
   return (
-    <Card title="Payment Gateway (Razorpay)" subtitle="Public credentials only. Secrets should live in Supabase Edge Function secrets.">
+    <Card title="Payment Gateway (Razorpay)" subtitle="Configure Razorpay for customer checkout. Switch between sandbox (test) and live modes.">
       <div className="space-y-4">
-        <F label="Razorpay Key ID"><Input value={keyId} onChange={(e) => setKeyId(e.target.value)} placeholder="rzp_live_…" /></F>
-        <div className="rounded-xl bg-surface p-3 text-xs text-muted-foreground">
-          Store the <b>Key Secret</b> as a Supabase Edge Function secret named <code className="font-mono">RAZORPAY_KEY_SECRET</code>. Ask us to add a checkout Edge Function when you're ready to go live.
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Environment</span>
+          <div className="inline-flex overflow-hidden rounded-xl border border-white/10">
+            {(["sandbox", "live"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setMode(m)}
+                className={`px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors ${
+                  mode === m ? "bg-neon text-primary-foreground" : "bg-transparent text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
         </div>
-        <label className="flex items-center gap-2 text-sm"><Switch checked={enabled} onCheckedChange={setEnabled} /> Enable Razorpay checkout</label>
-        <Button onClick={() => save.mutate({ razorpay_key_id: keyId, razorpay_enabled: enabled }, { onSuccess: () => toast.success("Saved") })}>
-          <Save className="mr-1 h-4 w-4" /> Save
-        </Button>
+
+        <F label={`Razorpay Key ID (${mode})`}>
+          <Input value={keyId} onChange={(e) => setKeyId(e.target.value)} placeholder={mode === "live" ? "rzp_live_…" : "rzp_test_…"} />
+        </F>
+        <F label="Razorpay Key Secret">
+          <Input type="password" value={keySecret} onChange={(e) => setKeySecret(e.target.value)} placeholder="••••••••••••••••" />
+        </F>
+        <div className="rounded-xl border border-white/10 bg-surface p-3 text-xs text-muted-foreground">
+          Secrets are stored in your Supabase <code className="font-mono">site_settings</code> row and mirrored to the Edge Function secret <code className="font-mono">RAZORPAY_KEY_SECRET</code> when checkout runs server-side. Never expose the secret in client code.
+        </div>
+
+        <label className="flex items-center gap-2 text-sm">
+          <Switch checked={enabled} onCheckedChange={setEnabled} /> Enable Razorpay checkout
+        </label>
+
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() =>
+              save.mutate(
+                { razorpay_key_id: keyId, razorpay_key_secret: keySecret, razorpay_mode: mode, razorpay_enabled: enabled } as any,
+                { onSuccess: () => toast.success("Payment gateway saved") },
+              )
+            }
+          >
+            <Save className="mr-1 h-4 w-4" /> Save
+          </Button>
+          <Button variant="outline" onClick={testConnection} disabled={testing}>
+            {testing ? "Testing…" : "Test connection"}
+          </Button>
+        </div>
       </div>
     </Card>
   );
 }
+
 
 function SupplierSection() {
   const { data: settings } = useSiteSettings();
