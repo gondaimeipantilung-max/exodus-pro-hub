@@ -81,8 +81,8 @@ function AdminPortal() {
             <Layers className="h-4 w-4" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="grid h-8 w-8 place-items-center rounded-xl brand-gradient shadow-glow">
-              <span className="text-xs font-black text-primary-foreground">EX</span>
+            <div className="grid h-8 w-8 place-items-center rounded-xl border border-white/15 bg-white/5">
+              <span className="text-[9px] font-black tracking-widest text-neon">EX</span>
             </div>
             <div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-orange">Control Center</div>
