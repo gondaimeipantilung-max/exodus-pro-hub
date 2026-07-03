@@ -157,7 +157,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 {settings?.logo_url ? (
                   <img src={settings.logo_url} alt="" className="h-9 w-9 rounded-lg object-cover ring-1 ring-neon/40" />
                 ) : (
-                  <div className="grid h-9 w-9 place-items-center rounded-lg brand-gradient text-primary-foreground font-black text-sm shadow-neon">EX</div>
+                  <div className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/5"><ImageIcon className="h-4 w-4 text-muted-foreground" /></div>
                 )}
                 <div className="min-w-0">
                   <div className="truncate font-display font-bold">{brand}</div>
