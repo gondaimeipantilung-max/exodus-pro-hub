@@ -19,6 +19,65 @@ export type MediaAsset = Database["public"]["Tables"]["media_library"]["Row"];
 export type Notification = Database["public"]["Tables"]["notifications"]["Row"];
 export type Fulfillment = "automatic" | "manual";
 
+// Fulfillment settings type
+export interface FulfillmentSettings {
+  id?: string;
+  category_slug: string;
+  product_id?: string;
+  mode: "automatic" | "manual" | "disabled";
+  provider: string;
+  enabled: boolean;
+  maintenance_mode: boolean;
+  order_limit?: number;
+  priority: "low" | "normal" | "high";
+  estimated_delivery_hours?: number;
+  custom_instructions?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// Manual order type
+export interface ManualOrder {
+  id?: string;
+  order_id: string;
+  category_slug: string;
+  product_id: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone?: string;
+  game_username?: string;
+  game_server?: string;
+  quantity: number;
+  amount: number;
+  status: "pending" | "in_progress" | "completed" | "failed";
+  assigned_to?: string;
+  notes?: string;
+  proof_url?: string;
+  proof_notes?: string;
+  whatsapp_contacted?: boolean;
+  whatsapp_contacted_at?: string;
+  completion_date?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+// API log type
+export interface ApiLog {
+  id?: string;
+  order_id: string;
+  category_slug: string;
+  provider: string;
+  method: string;
+  endpoint: string;
+  request_payload?: string;
+  response_status?: number;
+  response_payload?: string;
+  error_message?: string;
+  success: boolean;
+  retry_count: number;
+  created_at?: string;
+}
+
 export function formatINR(n: number | null | undefined) {
   return `₹${Number(n ?? 0).toLocaleString("en-IN")}`;
 }
@@ -37,6 +96,10 @@ export const qk = {
   ordersMine: (uid: string | null) => ["orders", "mine", uid] as const,
   notifications: ["notifications"] as const,
   profiles: ["profiles"] as const,
+  fulfillmentSettings: (categorySlug?: string, productId?: string) => ["fulfillment_settings", categorySlug, productId] as const,
+  manualOrders: (filter?: string) => ["manual_orders", filter ?? "all"] as const,
+  automaticOrders: (filter?: string) => ["automatic_orders", filter ?? "all"] as const,
+  apiLogs: (orderId?: string) => ["api_logs", orderId ?? "all"] as const,
 };
 
 // ---------- Read hooks ----------
@@ -193,6 +256,64 @@ export function useNotifications(userId: string | null | undefined) {
       return data as Notification[];
     },
     staleTime: 20_000,
+  });
+}
+
+// Fulfillment Settings queries
+export function useFulfillmentSettings(categorySlug?: string, productId?: string) {
+  return useQuery({
+    queryKey: qk.fulfillmentSettings(categorySlug, productId),
+    queryFn: async () => {
+      let q = supabase.from("fulfillment_settings").select("*");
+      if (categorySlug) q = q.eq("category_slug", categorySlug);
+      if (productId) q = q.eq("product_id", productId);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as FulfillmentSettings[];
+    },
+    staleTime: 10_000,
+  });
+}
+
+export function useManualOrders(filter?: string) {
+  return useQuery({
+    queryKey: qk.manualOrders(filter),
+    queryFn: async () => {
+      let q = supabase.from("manual_orders").select("*").order("created_at", { ascending: false });
+      if (filter && filter !== "all") q = q.eq("status", filter);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as ManualOrder[];
+    },
+    staleTime: 5_000,
+  });
+}
+
+export function useAutomaticOrders(filter?: string) {
+  return useQuery({
+    queryKey: qk.automaticOrders(filter),
+    queryFn: async () => {
+      let q = supabase.from("orders").select("*").eq("fulfillment_type", "automatic").order("created_at", { ascending: false });
+      if (filter && filter !== "all") q = q.eq("status", filter);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as Order[];
+    },
+    staleTime: 5_000,
+  });
+}
+
+export function useApiLogs(orderId?: string) {
+  return useQuery({
+    queryKey: qk.apiLogs(orderId),
+    queryFn: async () => {
+      let q = supabase.from("api_logs").select("*").order("created_at", { ascending: false }).limit(50);
+      if (orderId) q = q.eq("order_id", orderId);
+      const { data, error } = await q;
+      if (error) throw error;
+      return data as ApiLog[];
+    },
+    staleTime: 5_000,
   });
 }
 
@@ -366,6 +487,66 @@ export function useDeleteCoupon() {
       if (error) throw error;
     },
     onSuccess: invalidator(qc, qk.coupons),
+  });
+}
+
+// Fulfillment Settings mutations
+export function useSaveFulfillmentSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (settings: FulfillmentSettings) => {
+      if (settings.id) {
+        const { id, ...rest } = settings;
+        const { error } = await supabase.from("fulfillment_settings").update(rest).eq("id", id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("fulfillment_settings").insert(settings);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.fulfillmentSettings() });
+    },
+  });
+}
+
+export function useUpdateManualOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: Partial<ManualOrder> }) => {
+      const { error } = await supabase.from("manual_orders").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.manualOrders() });
+    },
+  });
+}
+
+export function useCreateManualOrder() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (order: ManualOrder) => {
+      const { data, error } = await supabase.from("manual_orders").insert(order).select().single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.manualOrders() });
+    },
+  });
+}
+
+export function useLogApiCall() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (log: ApiLog) => {
+      const { error } = await supabase.from("api_logs").insert(log);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: qk.apiLogs() });
+    },
   });
 }
 
